@@ -21,6 +21,9 @@ forward arrow; the second has a fixed back arrow, the remaining tabs, and
 Settings. Both strips use the same page-label font size. Lit lights use warm
 amber accents; sensor tiles use cool accents and weather has a separate 28px
 temperature reading. Sliders retain a generous touch area around a slim track.
+Background Hubitat refreshes update tile values and on/off state without
+changing the tile's background color. A user tap keeps the normal pressed
+color, and pending command feedback can still use the configured updating color.
 The compiled default Home page supports six favorites. Save applies the layout
 and restarts the panel; reload the editor after the restart if restoring
 defaults or removing an image. Supported device IDs can be imported without

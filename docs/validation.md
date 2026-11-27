@@ -3,6 +3,21 @@
 Record only observed results here. A successful firmware build does not verify
 the panel or connectivity on the physical unit.
 
+## Stable tile colors during background refresh (2026-11-27)
+
+- [x] Added native regression coverage proving background refresh preserves
+  the switch tile's off/on background and command feedback retains its update
+  color; the existing pressed color remains configured for touch.
+- [x] Host suite: 22 tests passed, 1 skipped. ESPHome configuration validation
+  passed for the main and display/touch configs.
+- [x] Main firmware compiled successfully with ESPHome 2026.10.2 / ESP-IDF:
+  145,867 bytes static RAM and 1,292,675 bytes flash (15.9% of the OTA slot).
+- [x] Uploaded through encrypted OTA. The Panda Touch returned online; its
+  saved layout JSON was byte-identical before and after deployment.
+- [x] Eight read-only screen captures over 27 seconds showed constant
+  background colors in both an on tile and an off tile across several Hubitat
+  polling intervals. No device control command was sent.
+
 ## Stage A: hardware identity and original firmware backup
 
 - [x] Dock identified as a WCH CH340K USB-UART bridge; ESPHome work is kept

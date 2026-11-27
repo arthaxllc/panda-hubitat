@@ -51,6 +51,11 @@ int main() {
   assert(retry_delay(8, 2500, 30000) == 30000);
   assert(successful_poll_due(1000, false) == 6000);
   assert(successful_poll_due(1000, true) == 31000);
+  // A background GET keeps a tile's on/off background; only command feedback uses the update color.
+  assert(tile_background(false, false, 0x141F30, 0x24534F, 0x25453F) == 0x141F30);
+  assert(tile_background(true, false, 0x141F30, 0x24534F, 0x25453F) == 0x24534F);
+  assert(tile_background(false, true, 0x141F30, 0x24534F, 0x25453F) == 0x25453F);
+  assert(tile_background(true, true, 0x141F30, 0x24534F, 0x25453F) == 0x25453F);
   bool queued = false;
   queue_command(queued);
   assert(queued && !start_queued_command(true, queued) && queued);
