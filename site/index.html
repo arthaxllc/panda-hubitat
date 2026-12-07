@@ -10,8 +10,8 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="panda-hubitat">
     <meta property="og:description" content="A local Hubitat wall panel on the BIGTREETECH Panda Touch. ESPHome, LVGL, and the Maker API over your LAN.">
-    <meta property="og:url" content="https://popcornhax.github.io/panda-hubitat/">
-    <link rel="canonical" href="https://popcornhax.github.io/panda-hubitat/">
+    <meta property="og:url" content="https://arthaxllc.github.io/panda-hubitat/">
+    <link rel="canonical" href="https://arthaxllc.github.io/panda-hubitat/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
   </head>
@@ -26,7 +26,7 @@
           <a href="#hardware">Hardware</a>
           <a href="#start">Get started</a>
           <a href="#docs">Docs</a>
-          <a class="repo" href="https://github.com/popcornhax/panda-hubitat">GitHub</a>
+          <a class="repo" href="https://github.com/arthaxllc/panda-hubitat">GitHub</a>
         </nav>
       </div>
     </header>
@@ -45,7 +45,7 @@
         </p>
         <p class="actions">
           <a class="btn primary" href="#start">Get started</a>
-          <a class="btn" href="https://github.com/popcornhax/panda-hubitat">View source</a>
+          <a class="btn" href="https://github.com/arthaxllc/panda-hubitat">View source</a>
         </p>
 
         <figure>
@@ -145,17 +145,17 @@
           <li>A Hubitat Elevation hub that the panel can reach at a private IPv4 address, with the built-in Maker API app.</li>
           <li>A 2.4 GHz Wi-Fi network.</li>
         </ul>
-        <p>Pin mappings come from the <a href="https://github.com/bigtreetech/PandaTouch_IDF/blob/master/docs/pinout.md">BTT pinout</a> and are defined in <a href="https://github.com/popcornhax/panda-hubitat/blob/main/firmware/packages/panda-hardware.yaml"><code>panda-hardware.yaml</code></a>.</p>
+        <p>Pin mappings come from the <a href="https://github.com/bigtreetech/PandaTouch_IDF/blob/master/docs/pinout.md">BTT pinout</a> and are defined in <a href="https://github.com/arthaxllc/panda-hubitat/blob/main/firmware/packages/panda-hardware.yaml"><code>panda-hardware.yaml</code></a>.</p>
       </section>
 
       <section id="start" class="wrap">
         <h2>Get started</h2>
-        <p>You need macOS or Linux, <a href="https://docs.astral.sh/uv/"><code>uv</code></a>, and network access. The <a href="https://github.com/popcornhax/panda-hubitat#setup">README setup guide</a> is the full reference.</p>
+        <p>You need macOS or Linux, <a href="https://docs.astral.sh/uv/"><code>uv</code></a>, and network access. The <a href="https://github.com/arthaxllc/panda-hubitat#setup">README setup guide</a> is the full reference.</p>
 
         <ol class="steps">
           <li>
             <h3>Clone and bootstrap</h3>
-            <pre tabindex="0"><code>git clone https://github.com/popcornhax/panda-hubitat.git
+            <pre tabindex="0"><code>git clone https://github.com/arthaxllc/panda-hubitat.git
 cd panda-hubitat
 ./scripts/bootstrap.sh
 cp secrets.example.yaml firmware/secrets.yaml</code></pre>
@@ -184,7 +184,7 @@ cp secrets.example.yaml firmware/secrets.yaml</code></pre>
             <h3>Back up, then install over USB</h3>
             <p>
               Make a verified full-flash backup of the factory firmware first by
-              following <a href="https://github.com/popcornhax/panda-hubitat/blob/main/docs/recovery.md">the recovery guide</a>.
+              following <a href="https://github.com/arthaxllc/panda-hubitat/blob/main/docs/recovery.md">the recovery guide</a>.
               Stop if the chip identity, flash size, or security checks do not
               match. Then replace <code>PORT</code> with your dock’s serial device.
             </p>
@@ -192,8 +192,8 @@ cp secrets.example.yaml firmware/secrets.yaml</code></pre>
 .venv/bin/esphome run firmware/panda-touch.yaml --device PORT --upload_speed 115200</code></pre>
           </li>
         </ol>
-        <p>Afterwards, open the editor at <code>http://panda-touch.local/</code>. Later firmware updates can use <a href="https://github.com/popcornhax/panda-hubitat#tested-ota-workflow">encrypted OTA</a>.</p>
-        <p class="small">The clock’s time zone is fixed to US Central and temperatures default to Fahrenheit. See <a href="https://github.com/popcornhax/panda-hubitat#configuration">Configuration</a> to change either before building.</p>
+        <p>Afterwards, open the editor at <code>http://panda-touch.local/</code>. Later firmware updates can use <a href="https://github.com/arthaxllc/panda-hubitat#tested-ota-workflow">encrypted OTA</a>.</p>
+        <p class="small">The clock’s time zone is fixed to US Central and temperatures default to Fahrenheit. See <a href="https://github.com/arthaxllc/panda-hubitat#configuration">Configuration</a> to change either before building.</p>
       </section>
 
       <section id="status" class="wrap">
@@ -204,26 +204,26 @@ cp secrets.example.yaml firmware/secrets.yaml</code></pre>
           editor, and screen capture have been exercised on hardware. Wi-Fi loss
           and brightness persistence across restarts are still untested, and
           recovery flashing is documented but has not been tried on hardware.
-          The <a href="https://github.com/popcornhax/panda-hubitat/blob/main/docs/validation.md">validation record</a> lists what has and has not been checked.
+          The <a href="https://github.com/arthaxllc/panda-hubitat/blob/main/docs/validation.md">validation record</a> lists what has and has not been checked.
         </p>
       </section>
 
       <section id="docs" class="wrap">
         <h2>Documentation</h2>
         <ul class="doclinks">
-          <li><a href="https://github.com/popcornhax/panda-hubitat#readme"><b>README</b><span>Setup, configuration, builds, and OTA</span></a></li>
-          <li><a href="https://github.com/popcornhax/panda-hubitat/blob/main/docs/hubitat.md"><b>Hubitat access</b><span>Maker API discovery, device selection, safety boundaries</span></a></li>
-          <li><a href="https://github.com/popcornhax/panda-hubitat/blob/main/docs/dashboard-layout.md"><b>Layout editor</b><span>Pages, themes, sleep, and the JSON format</span></a></li>
-          <li><a href="https://github.com/popcornhax/panda-hubitat/blob/main/docs/recovery.md"><b>Backup and recovery</b><span>Verified flash backup and restore procedure</span></a></li>
-          <li><a href="https://github.com/popcornhax/panda-hubitat/blob/main/docs/validation.md"><b>Validation record</b><span>Observed bring-up results</span></a></li>
-          <li><a href="https://github.com/popcornhax/panda-hubitat/releases"><b>Releases</b><span>Tagged versions</span></a></li>
+          <li><a href="https://github.com/arthaxllc/panda-hubitat#readme"><b>README</b><span>Setup, configuration, builds, and OTA</span></a></li>
+          <li><a href="https://github.com/arthaxllc/panda-hubitat/blob/main/docs/hubitat.md"><b>Hubitat access</b><span>Maker API discovery, device selection, safety boundaries</span></a></li>
+          <li><a href="https://github.com/arthaxllc/panda-hubitat/blob/main/docs/dashboard-layout.md"><b>Layout editor</b><span>Pages, themes, sleep, and the JSON format</span></a></li>
+          <li><a href="https://github.com/arthaxllc/panda-hubitat/blob/main/docs/recovery.md"><b>Backup and recovery</b><span>Verified flash backup and restore procedure</span></a></li>
+          <li><a href="https://github.com/arthaxllc/panda-hubitat/blob/main/docs/validation.md"><b>Validation record</b><span>Observed bring-up results</span></a></li>
+          <li><a href="https://github.com/arthaxllc/panda-hubitat/releases"><b>Releases</b><span>Tagged versions</span></a></li>
         </ul>
       </section>
     </main>
 
     <footer>
       <div class="wrap">
-        <p>Released under the <a href="https://github.com/popcornhax/panda-hubitat/blob/main/LICENSE">MIT License</a>.</p>
+        <p>Released under the <a href="https://github.com/arthaxllc/panda-hubitat/blob/main/LICENSE">MIT License</a>.</p>
         <p class="small">An independent project, not affiliated with or endorsed by BIGTREETECH or Hubitat.</p>
       </div>
     </footer>

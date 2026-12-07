@@ -171,18 +171,17 @@ metadata and are saved atomically with the layout. See
 The private mapping remains the initial fallback selection. Layout JSON alone
 cannot grant commands.
 
-The current selection contains seven tested lights (IDs 28, 372, 481, 813,
-905, 399, and 23), one weather driver (449), one temperature/motion sensor
-(257), one motion/presence sensor (1009), and two water sensors (386 and
-1008). The known-offline Office LED Strip (911) is excluded. The laundry
-presence device reports offline and a 5% battery; the UI labels its motion as
-last reported and does not present it as current occupancy. Water readings are
+The tested selection contains seven lights, one weather driver, one
+temperature/motion sensor, one motion/presence sensor, and two water sensors.
+One light that was found offline is excluded. When a presence sensor reports
+offline or a low battery, the UI labels its motion as last reported and does
+not present it as current occupancy. Water readings are
 shown read-only with battery warnings. The weather driver's Maker API body was
 measured at 8,984 bytes and uses chunked transfer, so the response cap is 32
 KiB. Weather condition text is stripped of HTML and clipped; remote markup,
 images, and URLs are not rendered. Fahrenheit is configured explicitly.
 
-The dashboard has uploaded pages plus a fixed Settings page. Use the left
+The dashboard has uploaded pages plus a fixed Settings page. Use the bottom
 navigation or swipe horizontally across the content area. Home can show
 favorites including actual weather readings; other pages show the selected
 devices in their configured order. Light cards use large, full-card toggles and
@@ -226,7 +225,7 @@ plus Settings. These are software limits; the current physical selection is 12.
 The transport and full dashboard were compiled with ESPHome 2026.10.2 / ESP-IDF.
 The owner tested all seven selected lights: each requested state change was
 confirmed by a fresh Maker API state read and each original state was restored.
-The Office LED Strip was found offline and removed from the mapping. These
+One light was found offline and removed from the mapping. These
 checks establish local request and command behavior, but do not replace the
 owner's remaining physical page-by-page screen review.
 
