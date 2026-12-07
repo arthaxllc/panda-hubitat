@@ -7,7 +7,7 @@ Hubitat's local [Maker API](https://docs2.hubitat.com/en/apps/maker-api) over
 the LAN. It does not use Home Assistant, the native ESPHome API, MQTT, or any
 cloud service.
 
-**Project page:** [popcornhax.github.io/panda-hubitat](https://popcornhax.github.io/panda-hubitat/)
+**Project page:** [arthaxllc.github.io/panda-hubitat](https://arthaxllc.github.io/panda-hubitat/)
 
 This repository contains only panel firmware and host-side helper scripts.
 There is no Hubitat driver or app to install on the hub; you use Hubitat's
@@ -58,11 +58,17 @@ built-in Maker API app.
 
 ## Status
 
+Current release: [v1.0.0](https://github.com/arthaxllc/panda-hubitat/releases/tag/v1.0.0),
+a source-only release. No pre-built firmware is attached because every image
+compiles in your own Wi-Fi, OTA key, and Hubitat settings; build it yourself
+as described below.
+
 The firmware has been flashed and tested on one Panda Touch. Display, touch,
 backlight, Wi-Fi, encrypted OTA, Hubitat discovery, light control, the layout
 editor, and screen capture have all been exercised on hardware. Tests for
-Wi-Fi loss and for brightness persistence across restarts are still pending.
-[docs/validation.md](docs/validation.md) has the full bring-up record.
+Wi-Fi loss and for brightness persistence across restarts are still pending,
+and the recovery (restore) procedure is documented but has not been tried on
+hardware. [docs/validation.md](docs/validation.md) has the full bring-up record.
 
 ## Setup
 

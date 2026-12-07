@@ -45,13 +45,13 @@ the panel or connectivity on the physical unit.
 
 - [x] Read-only discovery utility and synthetic security tests are implemented.
 - [x] Run read-only discovery against the original shared Maker API (46 devices).
-- [x] Create dedicated local-only Maker API `Panda Touch Dashboard` (942),
+- [x] Create a dedicated local-only Maker API instance for the panel,
   authorize exactly the twelve selected devices, and disable cloud, mode, and
   HSM control. Shared instances are unchanged.
 - [x] Verify all twelve device details through the dedicated API; the excluded
   lock endpoint returns HTTP 404.
 - [x] Select 12 devices: seven lights plus five genuine read-only sensors.
-- [x] Exclude Office LED Strip ID 911 after confirming it is offline; exclude
+- [x] Exclude one LED strip after confirming it is offline; exclude
   security, blinds, heater, and office equipment devices.
 - [x] Verify all seven selected lights with actual Maker API commands followed
   by fresh state reads; restore every original state.
@@ -193,7 +193,7 @@ the panel or connectivity on the physical unit.
 - [x] Fix discovery allocation failure identified by the retained crash
   backtrace: concurrent 32 KiB response buffers now allocate explicitly in
   PSRAM through a nullable allocator, rather than fragmented internal RAM.
-- [x] Temporarily use Entry Motion with a 30-second timeout: verify a black
+- [x] Temporarily use a motion sensor with a 30-second timeout: verify a black
   800x480 capture, zero backlight, and continued HTTP reachability while asleep.
 - [x] Web wake restores the original brightness with observed intermediate
   levels 0, 0.311, 0.943, and 1 during the configured 800 ms fade.
