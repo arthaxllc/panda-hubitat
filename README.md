@@ -54,7 +54,7 @@ built-in Maker API app.
 | `tests/` | Host unit tests, including a native C++ state-logic test |
 | `examples/dashboard-layout.json` | Example layout for the browser editor |
 | `docs/` | Hubitat setup, layout editor, recovery, and validation notes |
-| `site/` | Static project page, published to GitHub Pages by `.github/workflows/pages.yml` |
+| `publish/` | Public project page files, published to GitHub Pages by `.github/workflows/pages.yml` |
 
 ## Status
 
