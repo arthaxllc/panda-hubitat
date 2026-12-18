@@ -62,6 +62,11 @@ inline bool controls_enabled(bool wifi_connected, bool hubitat_available, bool s
                              uint32_t last_state_ms, uint32_t now_ms, uint32_t stale_ms, bool pending) {
   return wifi_connected && hubitat_available && fresh(state_known, last_state_ms, now_ms, stale_ms) && !pending;
 }
+inline uint32_t tile_background(bool checked, bool command_feedback, uint32_t panel,
+                                uint32_t checked_color, uint32_t updating_color) {
+  if (command_feedback) return updating_color;
+  return checked ? checked_color : panel;
+}
 inline const char *greeting_for_hour(int hour) {
   if (hour < 0 || hour > 23) return "Good day";
   if (hour < 5 || hour >= 22) return "Good night";

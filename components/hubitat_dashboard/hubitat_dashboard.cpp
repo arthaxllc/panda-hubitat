@@ -394,12 +394,22 @@ void HubitatDashboard::create_device_card_(lv_obj_t *parent, size_t index, int x
     lv_obj_set_style_bg_color(surface, color_(blend_(ACTIVE, PANEL, 28)), LV_STATE_CHECKED);
     lv_obj_set_style_bg_color(surface, color_(blend_(ACTIVE, PANEL, 60)), LV_STATE_PRESSED);
     const auto disabled_checked = static_cast<lv_style_selector_t>(LV_STATE_DISABLED | LV_STATE_CHECKED);
-    lv_obj_set_style_bg_color(surface, color_(PANEL_UPDATING), LV_STATE_DISABLED);
-    lv_obj_set_style_bg_color(surface, color_(PANEL_UPDATING), disabled_checked);
+    const auto disabled_feedback = static_cast<lv_style_selector_t>(LV_STATE_DISABLED | LV_STATE_USER_1);
+    const auto disabled_checked_feedback = static_cast<lv_style_selector_t>(
+        LV_STATE_DISABLED | LV_STATE_CHECKED | LV_STATE_USER_1);
+    const uint32_t checked_color = blend_(ACTIVE, PANEL, 28);
+    lv_obj_set_style_bg_color(surface, color_(state_logic::tile_background(false, false, PANEL, checked_color, PANEL_UPDATING)), LV_STATE_DISABLED);
+    lv_obj_set_style_bg_color(surface, color_(state_logic::tile_background(true, false, PANEL, checked_color, PANEL_UPDATING)), disabled_checked);
+    lv_obj_set_style_bg_color(surface, color_(state_logic::tile_background(false, true, PANEL, checked_color, PANEL_UPDATING)), disabled_feedback);
+    lv_obj_set_style_bg_color(surface, color_(state_logic::tile_background(true, true, PANEL, checked_color, PANEL_UPDATING)), disabled_checked_feedback);
     lv_obj_set_style_bg_opa(surface, LV_OPA_COVER, LV_STATE_DISABLED);
     lv_obj_set_style_bg_opa(surface, LV_OPA_COVER, disabled_checked);
+    lv_obj_set_style_bg_opa(surface, LV_OPA_COVER, disabled_feedback);
+    lv_obj_set_style_bg_opa(surface, LV_OPA_COVER, disabled_checked_feedback);
     lv_obj_set_style_opa(surface, LV_OPA_COVER, LV_STATE_DISABLED);
     lv_obj_set_style_opa(surface, LV_OPA_COVER, disabled_checked);
+    lv_obj_set_style_opa(surface, LV_OPA_COVER, disabled_feedback);
+    lv_obj_set_style_opa(surface, LV_OPA_COVER, disabled_checked_feedback);
     lv_obj_set_style_color_filter_opa(surface, LV_OPA_TRANSP, LV_STATE_DISABLED);
     lv_obj_set_style_border_width(surface, 1, 0);
     lv_obj_set_style_border_color(surface, color_(blend_(TEXT, PANEL, 18)), LV_STATE_DEFAULT);
@@ -982,6 +992,9 @@ void HubitatDashboard::update_device_ui_(size_t index) {
       else lv_obj_add_state(view.button, LV_STATE_DISABLED);
       if (d.on) lv_obj_add_state(view.button, LV_STATE_CHECKED);
       else lv_obj_clear_state(view.button, LV_STATE_CHECKED);
+      if (d.pending || d.command_inflight || d.state_refresh_required)
+        lv_obj_add_state(view.button, LV_STATE_USER_1);
+      else lv_obj_clear_state(view.button, LV_STATE_USER_1);
     }
     if (view.slider) {
       if (enabled && d.on) lv_obj_clear_state(view.slider, LV_STATE_DISABLED);
