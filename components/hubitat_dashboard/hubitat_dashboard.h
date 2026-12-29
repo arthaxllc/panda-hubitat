@@ -86,6 +86,8 @@ class HubitatDashboard : public Component {
   void wake_display_();
   void show_weather_details_(size_t index);
   void update_weather_details_();
+  dashboard_config::RenderTrace trace_;
+  static void display_event_(lv_event_t *event);
   void build_ui_();
   void show_page_(size_t page);
   void create_device_card_(lv_obj_t *parent, size_t index, int x, int y, int w, int h);

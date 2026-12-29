@@ -3,6 +3,21 @@
 Record only observed results here. A successful firmware build does not verify
 the panel or connectivity on the physical unit.
 
+## Stable tile colors during background refresh (2026-11-27)
+
+- [x] Added native regression coverage proving background refresh preserves
+  the switch tile's off/on background and command feedback retains its update
+  color; the existing pressed color remains configured for touch.
+- [x] Host suite: 22 tests passed, 1 skipped. ESPHome configuration validation
+  passed for the main and display/touch configs.
+- [x] Main firmware compiled successfully with ESPHome 2026.10.2 / ESP-IDF:
+  145,867 bytes static RAM and 1,292,675 bytes flash (15.9% of the OTA slot).
+- [x] Uploaded through encrypted OTA. The Panda Touch returned online; its
+  saved layout JSON was byte-identical before and after deployment.
+- [x] Eight read-only screen captures over 27 seconds showed constant
+  background colors in both an on tile and an off tile across several Hubitat
+  polling intervals. No device control command was sent.
+
 ## Stage A: hardware identity and original firmware backup
 
 - [x] Dock identified as a WCH CH340K USB-UART bridge; ESPHome work is kept
@@ -207,3 +222,23 @@ the panel or connectivity on the physical unit.
 These checks used read-only Maker metadata/state requests and local panel
 configuration/backlight actions; no household device control commands were sent.
 The 32-device bound is tested in the native codec, not with 32 physical devices.
+
+## Refresh tint regression and diagnostics
+
+With LVGL from the main ESPHome build, use its desktop CMake target with
+the default 16-bit configuration (enable the template in a private copy of
+`lv_conf.h`). Link `tests/tile_refresh.cpp` against that library with the
+repository root, LVGL root and configuration directory on the include path.
+It samples the submitted RGB565 buffer through a disabled/enabled cycle for
+both switch states, first with the previous color filter and then with the
+dashboard recolor override.
+
+`GET /api/display` includes the first 16 bytes of the running ELF SHA-256,
+uptime, state poll and failure counts, disabled edges across views, and LVGL
+invalidation, flush, frame and unreadable-buffer counters. Each of the last
+32 flushes records [uptime in ms, covered mask, changed mask, final strip].
+Bit 0 is the top-left grid position, in row order. These compare one fixed
+background pixel per slot with its last submitted value, including partial
+draws. Changes can also reflect navigation, sleep, or a real state change.
+Poll often enough to overlap records and check sequence gaps against the
+flush count. These samples precede the driver and cannot verify LCD scanout.

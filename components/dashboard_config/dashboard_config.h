@@ -9,6 +9,8 @@
 
 #include "esphome/core/component.h"
 #include "esp_http_server.h"
+#include "render_trace.h"
+#include <mutex>
 
 namespace esphome::hubitat_local { class HubitatLocal; }
 
@@ -67,6 +69,10 @@ class DashboardConfig : public Component {
   void publish_display_status(bool asleep, bool ready, float level) {
     display_asleep_.store(asleep); motion_ready_.store(ready); backlight_level_.store(level);
   }
+  void publish_trace(const RenderTrace &trace) {
+    std::lock_guard<std::mutex> lock(trace_mutex_);
+    trace_ = trace;
+  }
   bool add_device(uint32_t id, const std::string &label, const std::string &kind, bool favorite);
   void setup() override;
   void loop() override;
@@ -100,6 +106,8 @@ class DashboardConfig : public Component {
   void make_default_();
   bool set_boot_pending_(bool pending);
   hubitat_local::HubitatLocal *transport_{nullptr};
+  std::mutex trace_mutex_;
+  RenderTrace trace_;
   std::function<void()> wake_callback_;
   std::atomic<bool> wake_requested_{false};
   std::atomic<bool> configuration_pending_{false};

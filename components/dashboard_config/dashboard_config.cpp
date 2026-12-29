@@ -12,6 +12,7 @@
 #include "esp_heap_caps.h"
 #include "esp_netif.h"
 #include "esp_system.h"
+#include "esp_app_desc.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "nvs.h"
@@ -415,6 +416,34 @@ esp_err_t DashboardConfig::display_status_handler_(httpd_req_t *request) {
   if (!request_allowed_(request, false)) return forbidden_(request);
   auto *self = static_cast<DashboardConfig *>(request->user_ctx);
   JsonDocument doc;
+  const auto *hash = esp_app_get_description()->app_elf_sha256;
+  char build[33];
+  for (unsigned i = 0; i < 16; ++i) std::snprintf(build + 2 * i, 3, "%02x", hash[i]);
+  doc["elf_sha256_prefix"] = build;
+  doc["uptime_ms"] = esp_timer_get_time() / 1000;
+  RenderTrace trace;
+  {
+    std::lock_guard<std::mutex> lock(self->trace_mutex_);
+    trace = self->trace_;
+  }
+  doc["flushes"] = trace.flushes;
+  doc["frames"] = trace.frames;
+  doc["invalidations"] = trace.invalidations;
+  doc["unreadable"] = trace.unreadable;
+  doc["changes"] = trace.changes;
+  doc["polls"] = trace.polls;
+  doc["failures"] = trace.failures;
+  doc["disabled_edges"] = trace.disabled_edges;
+  auto recent = doc["recent"].to<JsonArray>();
+  const uint32_t count = std::min<uint32_t>(trace.flushes, trace.recent.size());
+  for (uint32_t i = trace.flushes - count; i < trace.flushes; ++i) {
+    const auto &event = trace.recent[i % trace.recent.size()];
+    auto row = recent.add<JsonArray>();
+    row.add(event.ms);
+    row.add(event.covered);
+    row.add(event.changed);
+    row.add(event.last);
+  }
   doc["restarting"] = self->configuration_pending_.load();
   doc["enabled"] = self->layout_.sleep.enabled;
   doc["motion_device_id"] = self->layout_.sleep.motion_device_id;
