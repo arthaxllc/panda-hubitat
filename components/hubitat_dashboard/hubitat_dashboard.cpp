@@ -14,6 +14,7 @@
 #include "esp_heap_caps.h"
 #include "esp_sntp.h"
 #include "state_logic.h"
+#include "tile_style.h"
 
 namespace esphome::hubitat_dashboard {
 
@@ -148,10 +149,36 @@ void HubitatDashboard::setup() {
            image.header.stride == 1600 && image.data_size == 800U * 480U * 2U;
   });
   this->transport_->add_result_callback([this](const hubitat_local::HubitatResultView &r) { this->handle_result_(r); });
+  auto *display = lv_display_get_default();
+  lv_display_add_event_cb(display, display_event_, LV_EVENT_INVALIDATE_AREA, this);
+  lv_display_add_event_cb(display, display_event_, LV_EVENT_FLUSH_START, this);
   this->build_ui_();
   last_wake_activity_ = millis();
   config_->set_wake_callback([this]() { wake_display_(); });
   ESP_LOGI(TAG, "Dashboard ready with %u selected devices", static_cast<unsigned>(this->device_count_));
+}
+
+void HubitatDashboard::display_event_(lv_event_t *event) {
+  auto &self = *static_cast<HubitatDashboard *>(lv_event_get_user_data(event));
+  auto &trace = self.trace_;
+  if (lv_event_get_code(event) == LV_EVENT_INVALIDATE_AREA) {
+    ++trace.invalidations;
+    return;
+  }
+  auto *display = static_cast<lv_display_t *>(lv_event_get_target(event));
+  const auto *area = static_cast<const lv_area_t *>(lv_event_get_param(event));
+  const auto *buf = lv_display_get_buf_active(display);
+  const bool valid = buf && area && buf->header.cf == LV_COLOR_FORMAT_RGB565 &&
+                     lv_display_get_render_mode(display) == LV_DISPLAY_RENDER_MODE_PARTIAL &&
+                     lv_area_get_width(area) <= buf->header.w && lv_area_get_height(area) <= buf->header.h;
+  if (!valid) ++trace.unreadable;
+  const bool large = self.config_->get_layout().font == dashboard_config::DashboardFont::LARGE;
+  trace.submit(millis(), lv_display_flush_is_last(display), large, [&](int x, int y, uint16_t &pixel) {
+    if (!valid || x < area->x1 || y < area->y1 || x > area->x2 || y > area->y2) return false;
+    std::memcpy(&pixel, lv_draw_buf_goto_xy(buf, x - area->x1, y - area->y1), sizeof(pixel));
+    return true;
+  });
+  self.config_->publish_trace(trace);
 }
 
 void HubitatDashboard::build_ui_() {
@@ -410,7 +437,7 @@ void HubitatDashboard::create_device_card_(lv_obj_t *parent, size_t index, int x
     lv_obj_set_style_opa(surface, LV_OPA_COVER, disabled_checked);
     lv_obj_set_style_opa(surface, LV_OPA_COVER, disabled_feedback);
     lv_obj_set_style_opa(surface, LV_OPA_COVER, disabled_checked_feedback);
-    lv_obj_set_style_color_filter_opa(surface, LV_OPA_TRANSP, LV_STATE_DISABLED);
+    preserve_disabled_tint(surface);
     lv_obj_set_style_border_width(surface, 1, 0);
     lv_obj_set_style_border_color(surface, color_(blend_(TEXT, PANEL, 18)), LV_STATE_DEFAULT);
     lv_obj_set_style_border_color(surface, color_(blend_(ACTIVE, PANEL, 110)), LV_STATE_CHECKED);
@@ -847,6 +874,7 @@ void HubitatDashboard::handle_result_(const hubitat_local::HubitatResultView &re
   for (size_t i = 0; i < device_count_; ++i) {
     auto &d = devices_[i];
     if (d.id != result.device_id) continue;
+    ++trace_.polls;
     if (result.result_code == static_cast<int16_t>(hubitat_local::HubitatResultCode::OK) && result.json_valid) {
       apply_state_(d, result);
       hubitat_available_ = true;
@@ -863,6 +891,7 @@ void HubitatDashboard::handle_result_(const hubitat_local::HubitatResultView &re
       } else d.state_refresh_required = false;
     } else {
       hubitat_available_ = false;
+      ++trace_.failures;
       state_logic::record_state_result(d.last_state_ms, millis(), false);
       d.failures = std::min<uint8_t>(d.failures + 1, 5);
       d.next_poll_ms = millis() + state_logic::retry_delay(d.failures, RETRY_BASE_MS, RETRY_MAX_MS);
@@ -988,6 +1017,7 @@ void HubitatDashboard::update_device_ui_(size_t index) {
                                                         now, STALE_MS,
                                                         d.pending || d.command_inflight || d.state_refresh_required);
     if (view.button) {
+      if (lv_obj_has_state(view.button, LV_STATE_DISABLED) == enabled) ++trace_.disabled_edges;
       if (enabled) lv_obj_clear_state(view.button, LV_STATE_DISABLED);
       else lv_obj_add_state(view.button, LV_STATE_DISABLED);
       if (d.on) lv_obj_add_state(view.button, LV_STATE_CHECKED);
@@ -1078,6 +1108,7 @@ void HubitatDashboard::loop() {
   if (wifi_ && wifi_->is_connected()) poll_next_();
   if (now - last_ui_refresh_ >= 500) {
     last_ui_refresh_ = now;
+    config_->publish_trace(trace_);
     refresh_status_();
     update_weather_details_();
     for (size_t i = 0; i < device_count_; ++i) {

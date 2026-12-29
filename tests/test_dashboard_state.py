@@ -15,6 +15,7 @@ class DashboardStateNativeTests(unittest.TestCase):
         if compiler is None:
             self.skipTest("a native C++ compiler is required")
         source = r'''#include "components/hubitat_dashboard/state_logic.h"
+#include "components/dashboard_config/render_trace.h"
 #include <cassert>
 #include <cstring>
 using namespace esphome::hubitat_dashboard::state_logic;
@@ -56,6 +57,18 @@ int main() {
   assert(tile_background(true, false, 0x141F30, 0x24534F, 0x25453F) == 0x24534F);
   assert(tile_background(false, true, 0x141F30, 0x24534F, 0x25453F) == 0x25453F);
   assert(tile_background(true, true, 0x141F30, 0x24534F, 0x25453F) == 0x25453F);
+  // A partial flush must not reset samples outside its area. Record even
+  // a single changed strip that is restored before the frame completes.
+  esphome::dashboard_config::RenderTrace trace;
+  trace.submit(10, true, false, [](int, int, uint16_t &p) { p = 1; return true; });
+  trace.submit(11, false, false, [](int x, int y, uint16_t &p) { p = 2; return x == 108 && y == 100; });
+  trace.submit(12, true, false, [](int, int, uint16_t &p) { p = 1; return true; });
+  assert(trace.recent[0].covered == 63 && trace.recent[0].changed == 0);
+  assert(trace.recent[1].covered == 1 && trace.recent[1].changed == 1);
+  assert(trace.recent[2].changed == 1 && trace.changes == 2 && trace.frames == 2);
+  for (int i = 3; i <= 32; ++i)
+    trace.submit(i + 10, true, true, [](int x, int y, uint16_t &p) { p = 1; return x == 636 && y == 268; });
+  assert(trace.flushes == 33 && trace.recent[0].ms == 42 && trace.recent[0].covered == 32);
   bool queued = false;
   queue_command(queued);
   assert(queued && !start_queued_command(true, queued) && queued);

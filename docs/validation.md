@@ -222,3 +222,23 @@ the panel or connectivity on the physical unit.
 These checks used read-only Maker metadata/state requests and local panel
 configuration/backlight actions; no household device control commands were sent.
 The 32-device bound is tested in the native codec, not with 32 physical devices.
+
+## Refresh tint regression and diagnostics
+
+With LVGL from the main ESPHome build, use its desktop CMake target with
+the default 16-bit configuration (enable the template in a private copy of
+`lv_conf.h`). Link `tests/tile_refresh.cpp` against that library with the
+repository root, LVGL root and configuration directory on the include path.
+It samples the submitted RGB565 buffer through a disabled/enabled cycle for
+both switch states, first with the previous color filter and then with the
+dashboard recolor override.
+
+`GET /api/display` includes the first 16 bytes of the running ELF SHA-256,
+uptime, state poll and failure counts, disabled edges across views, and LVGL
+invalidation, flush, frame and unreadable-buffer counters. Each of the last
+32 flushes records [uptime in ms, covered mask, changed mask, final strip].
+Bit 0 is the top-left grid position, in row order. These compare one fixed
+background pixel per slot with its last submitted value, including partial
+draws. Changes can also reflect navigation, sleep, or a real state change.
+Poll often enough to overlap records and check sequence gaps against the
+flush count. These samples precede the driver and cannot verify LCD scanout.
